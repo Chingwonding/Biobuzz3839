@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.configuration;
 
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -33,24 +32,18 @@ public class Hardware {
         intake = wheelInstantiationHelper("em2", true);
         gate = wheelInstantiationHelper("cm1", false);
         shooter = wheelInstantiationHelper("cm0", true);
+        
         turret = hardwareMap.get(Servo.class, "cs2");
         turret.setDirection(Servo.Direction.REVERSE);
 
-
-
-
-
         shooter.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-
 
         gate.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         gate.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
         intake.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         intake.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-
-        turret = hardwareMap.get(Servo.class, "scm2");
     }
 
     public DcMotorEx wheelInstantiationHelper(String configSlot, boolean reverse) {

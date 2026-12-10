@@ -31,7 +31,6 @@ public class shooter {
 
     // --- Shooter Actions ---
 
-
     public void prepShooters() {
         prepShooters(defaultPower);
     }
@@ -56,12 +55,11 @@ public class shooter {
     }
 
     /**
-     * Stops both shooter and gate motors.
+     * Stops shooter motor.
      */
     public void stop() {
-        if (hardware != null) {
-            if (hardware.shooter != null) hardware.shooter.setPower(0);
-            if (hardware.gate != null) hardware.gate.setPower(0);
+        if (hardware != null && hardware.shooter != null) {
+            hardware.shooter.setPower(0);
         }
     }
 }

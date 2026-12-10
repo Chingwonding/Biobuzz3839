@@ -26,49 +26,39 @@ public class controlMethods {
     }
 
     public void updateSubsystems() {
+        // Shooter Control
         if (isShooting) {
-            //shooter.setVelocity(1900);
             shooter.setVelocity(1500);
-
-
         } else if (!timerShot) {
             shooter.stop();
+        }
+
+        // Turret Servo Positioning
+        if (!isShooting && robot.turret != null) {
             robot.turret.setPosition(0.514);
         }
 
-
+        // Intake Control (Consolidated to prevent power fighting)
         if (isIntaking) {
             robot.intake.setPower(-0.99);
+        } else if (isReversing) {
+            robot.intake.setPower(0.99);
         } else {
             robot.intake.setPower(0);
         }
 
+        // Gate Control (Consolidated to prevent power/velocity fighting)
         if (isGating) {
-            //gate.setVelocity(430);
             robot.gate.setVelocity(1800);
-        } else if (!isGateReversing) {
+        } else if (isGateReversing) {
+            robot.gate.setPower(-1.0);
+        } else if (!timerShot) {
             robot.gate.setPower(0);
         }
 
-        if (isReversing) {
-            //intake.reverseIntake(430);
-            robot.intake.setPower(0.99);
-        } else if (!isIntaking) {
-            intake.reverseIntake(0);
-        }
-
-        if (isGateReversing) {
-            robot.gate.setPower(-1);
-        } else if (!isGating) {
-            robot.gate.setVelocity(0);
-        }
-
+        // Timed Shot Execution
         if (timerShot) {
             timedShooter();
-        }
-        if (!isShooting)
-        {
-            robot.turret.setPosition(0.514);
         }
     }
 
