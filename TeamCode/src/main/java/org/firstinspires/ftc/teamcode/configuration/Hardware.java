@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 
 public class Hardware {
@@ -15,6 +16,7 @@ public class Hardware {
     public DcMotorEx gate;
     public DcMotorEx shooter;
     public DcMotorEx intake;
+    public Servo turret;
 
     public double maxSpeed = 1.0;
 
@@ -30,6 +32,8 @@ public class Hardware {
         intake = wheelInstantiationHelper("em2", true);
         gate = wheelInstantiationHelper("cm1", false);
         shooter = wheelInstantiationHelper("cm0", true);
+        turret = hardwareMap.get(Servo.class, "cs2");
+        turret.setDirection(Servo.Direction.REVERSE);
 
 
 
