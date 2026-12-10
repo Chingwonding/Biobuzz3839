@@ -32,9 +32,7 @@ public class farStraightAuto extends LinearOpMode {
         if (isStopRequested()) {
             return;
         }
-        driveStraight(0.70, 84, 0);
-        turning(700, 0.50);
-        driveStraight(0.70, 23, 90);
+        driveStraight(0.70, 20, 0);
     }
     public void driveStraight(double speed, double distance, double heading) {
         double wheelCircumference = WHEEL_DIAMETER_INCHES * Math.PI;

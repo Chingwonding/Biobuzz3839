@@ -33,44 +33,53 @@ public class Vanilla extends LinearOpMode {
             b = circle
             y = triangle
              */
-
+            robot.turret.setPosition(0.514);
             // 1. Drive Controls
             controls.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x, gamepad1.right_trigger);
 
 
             // 2. Button Toggle Controls
             boolean shootTriggerPressed = gamepad1.right_trigger > 0.2f;
-            if (gamepad1.right_trigger > 0.2 && !lastXState) {
+            if (shootTriggerPressed && !lastXState) {
                 controls.isShooting = !controls.isShooting;
             }
             lastXState = shootTriggerPressed;
 
-            if (gamepad1.right_bumper && !lastAState) {
+            if (gamepad1.left_bumper && !lastAState) {
                 controls.isIntaking = !controls.isIntaking;
             }
-            lastAState = gamepad1.right_bumper;
+            lastAState = gamepad1.left_bumper;
 
-            if (gamepad1.x && !lastGateState) {
+            if (gamepad1.square && !lastGateState) {
                 controls.isGating = !controls.isGating;
                 controls.isGateReversing = false;
             }
-            lastGateState = gamepad1.x;
+            lastGateState = gamepad1.square;
 
-            if (gamepad1.left_bumper && !lastReverseState) {
+            if (gamepad1.right_bumper && !lastReverseState) {
                 controls.isReversing = !controls.isReversing;
             }
-            lastReverseState = gamepad1.left_bumper;
+            lastReverseState = gamepad1.right_bumper;
 
+            if (gamepad1.right_bumper && !lastReverseState)
+            {
+
+            }
+            /*
             if (gamepad1.square && !lastReverseGateState) {
                 controls.isGateReversing = !controls.isGateReversing;
                 controls.isReversing = false;
             }
-            lastReverseGateState = gamepad1.square;
+
+
+             */
+            //lastReverseGateState = gamepad1.square;
 
             if (gamepad1.triangle) {
                 controls.stopAll();
             }
 
+            /*
             if (gamepad1.circle && !lastCircleState) {
                 controls.timerShot = !controls.timerShot;
                 if (controls.timerShot) {
@@ -78,6 +87,8 @@ public class Vanilla extends LinearOpMode {
                 }
             }
             lastCircleState = gamepad1.circle;
+
+             */
 
             // 3. Update Subsystems
             controls.updateSubsystems();
