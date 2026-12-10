@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.configuration;
 
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -17,6 +18,9 @@ public class Hardware {
     public DcMotorEx shooter;
     public DcMotorEx intake;
     public Servo turret;
+
+    public Servo turret;
+
 
     public double maxSpeed = 1.0;
 
@@ -38,6 +42,7 @@ public class Hardware {
 
 
 
+
         shooter.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
@@ -48,7 +53,7 @@ public class Hardware {
         intake.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         intake.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
-
+        turret = hardwareMap.get(Servo.class, "scm2");
     }
 
     public DcMotorEx wheelInstantiationHelper(String configSlot, boolean reverse) {

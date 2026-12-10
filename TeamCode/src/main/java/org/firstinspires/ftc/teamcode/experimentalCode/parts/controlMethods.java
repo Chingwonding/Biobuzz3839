@@ -27,25 +27,32 @@ public class controlMethods {
 
     public void updateSubsystems() {
         if (isShooting) {
-            shooter.setVelocity(1700);
+            //shooter.setVelocity(1900);
+            shooter.setVelocity(1500);
+
+
         } else if (!timerShot) {
             shooter.stop();
+            robot.turret.setPosition(0.514);
         }
 
+
         if (isIntaking) {
-            intake.startIntake(430);
+            robot.intake.setPower(-0.99);
         } else {
-            intake.stop();
+            robot.intake.setPower(0);
         }
 
         if (isGating) {
-            gate.setVelocity(430);
+            //gate.setVelocity(430);
+            robot.gate.setVelocity(1800);
         } else if (!isGateReversing) {
             robot.gate.setPower(0);
         }
 
         if (isReversing) {
-            intake.reverseIntake(1);
+            //intake.reverseIntake(430);
+            robot.intake.setPower(0.99);
         } else if (!isIntaking) {
             intake.reverseIntake(0);
         }
@@ -58,6 +65,10 @@ public class controlMethods {
 
         if (timerShot) {
             timedShooter();
+        }
+        if (!isShooting)
+        {
+            robot.turret.setPosition(0.514);
         }
     }
 

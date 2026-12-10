@@ -11,9 +11,9 @@ import org.firstinspires.ftc.teamcode.configuration.Hardware;
 public class closeStraightAuto extends LinearOpMode {
 
 
-    private static final double WHEEL_DIAMETER_INCHES = 4.094;
+    private static final double WHEEL_DIAMETER_INCHES = 3.7795;
     //change based on whether its 435 or 312 RPM motors CHECK TOMORROW
-    private static final double DRIVE_TICKS_PER_REVOLUTION = 560.0;
+    private static final double DRIVE_TICKS_PER_REVOLUTION = 384.5;
     private static final double MOVE_TIMEOUT_SECONDS = 4.0;
 
     // This will be the auto we use for the competition
@@ -33,7 +33,7 @@ public class closeStraightAuto extends LinearOpMode {
             return;
         }
         driveStraight(0.70, 20, 0);
-        turning(-700, 0.50);
+        turning(-1729, 0.50);
         driveStraight(0.70, 48, 0);
     }
     public void driveStraight(double speed, double distance, double heading) {
