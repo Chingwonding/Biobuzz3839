@@ -19,9 +19,6 @@ public class Hardware {
     public DcMotorEx intake;
     public Servo turret;
 
-    public Servo turret;
-
-
     public double maxSpeed = 1.0;
 
     public HardwareMap hardwareMap;
