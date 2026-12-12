@@ -1,12 +1,29 @@
 package org.firstinspires.ftc.teamcode.TeleOps;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.ValueProvider;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+
 import org.firstinspires.ftc.teamcode.configuration.Hardware;
 import org.firstinspires.ftc.teamcode.experimentalCode.parts.controlMethods;
+import org.firstinspires.ftc.teamcode.experimentalCode.parts.turret;
+
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleSupplier;
 
 @TeleOp(name = "Vanilla Teleop")
 public class Vanilla extends LinearOpMode {
+
+    // PIDF tuning parameters configurable via FTC Dashboard
+    public static volatile double kP = controlMethods.DEFAULT_SHOOTER_KP;
+    public static volatile double kI = controlMethods.DEFAULT_SHOOTER_KI;
+    public static volatile double kD = controlMethods.DEFAULT_SHOOTER_KD;
+    public static volatile double kF = controlMethods.DEFAULT_SHOOTER_KF;
+    public static volatile double targetVelocity = 1500.0;
 
     private Hardware robot = new Hardware();
     private controlMethods controls;
@@ -15,28 +32,55 @@ public class Vanilla extends LinearOpMode {
     private boolean lastAState = false;
     private boolean lastGateState = false;
     private boolean lastReverseState = false;
-    private boolean lastReverseGateState = false;
-    private boolean lastCircleState = false;
+
+    private static void registerTuningValue(FtcDashboard dashboard, String name,
+                                            DoubleSupplier getter, DoubleConsumer setter) {
+        dashboard.addConfigVariable("Vanilla", name, new ValueProvider<Double>() {
+            @Override
+            public Double get() {
+                return getter.getAsDouble();
+            }
+
+            @Override
+            public void set(Double value) {
+                setter.accept(value);
+            }
+        }, false);
+    }
 
     @Override
     public void runOpMode() {
+        FtcDashboard dashboard = FtcDashboard.getInstance();
+        registerTuningValue(dashboard, "kP", () -> kP, value -> kP = value);
+        registerTuningValue(dashboard, "kI", () -> kI, value -> kI = value);
+        registerTuningValue(dashboard, "kD", () -> kD, value -> kD = value);
+        registerTuningValue(dashboard, "kF", () -> kF, value -> kF = value);
+        registerTuningValue(dashboard, "targetVelocity", () -> targetVelocity,
+                value -> targetVelocity = value);
+        telemetry = new MultipleTelemetry(telemetry, dashboard.getTelemetry());
+
         robot.initialization(hardwareMap);
         controls = new controlMethods(robot);
+        controls.autoCenterTurret = false;
+        turret turretControl = new turret(robot);
+        boolean lastTurretLeft = false;
+        boolean lastTurretRight = false;
 
         waitForStart();
 
         while (opModeIsActive()) {
-            //remember
-            /*
-            gamepad1.x = physical square button
-            a = cross
-            b = circle
-            y = triangle
-             */
-            robot.turret.setPosition(0.514);
+            // Live update PIDF coefficients & target velocity from Dashboard
+            PIDFCoefficients pidf = new PIDFCoefficients(kP, kI, kD, kF);
+            double requestedVelocity = targetVelocity;
+            robot.shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
+            controls.shooterTargetVelocity = requestedVelocity;
+            telemetry.addData("Raw kP", Vanilla.kP);
+            telemetry.addData("Raw kI", Vanilla.kI);
+            telemetry.addData("Raw kD", Vanilla.kD);
+            telemetry.addData("Raw kF", Vanilla.kF);
+
             // 1. Drive Controls
             controls.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x, gamepad1.right_trigger);
-
 
             // 2. Button Toggle Controls
             boolean shootTriggerPressed = gamepad1.right_trigger > 0.2f;
@@ -52,8 +96,7 @@ public class Vanilla extends LinearOpMode {
 
             if (gamepad1.square && !lastGateState) {
                 controls.isGating = !controls.isGating;
-                controls.isGateReversing = false;
-            }
+                }
             lastGateState = gamepad1.square;
 
             if (gamepad1.right_bumper && !lastReverseState) {
@@ -61,41 +104,52 @@ public class Vanilla extends LinearOpMode {
             }
             lastReverseState = gamepad1.right_bumper;
 
-            if (gamepad1.right_bumper && !lastReverseState)
-            {
-
-            }
-            /*
-            if (gamepad1.square && !lastReverseGateState) {
-                controls.isGateReversing = !controls.isGateReversing;
-                controls.isReversing = false;
-            }
-
-
-             */
-            //lastReverseGateState = gamepad1.square;
-
             if (gamepad1.triangle) {
                 controls.stopAll();
             }
 
-            /*
-            if (gamepad1.circle && !lastCircleState) {
-                controls.timerShot = !controls.timerShot;
-                if (controls.timerShot) {
-                    controls.shootTimer.reset();
+            // Adjust only on a new D-pad press. Keep the last command on release.
+            boolean turretLeft = gamepad1.dpad_left;
+            boolean turretRight = gamepad1.dpad_right;
+            int turretStep = (turretRight && !lastTurretRight ? 1 : 0)
+                    - (turretLeft && !lastTurretLeft ? 1 : 0);
+            lastTurretLeft = turretLeft;
+            lastTurretRight = turretRight;
+            if (robot.turret != null && !controls.isShooting && turretStep != 0) {
+                double position = turretControl.getPosition();
+                if (Double.isNaN(position)) {
+                    position = controlMethods.TURRET_CENTER_POSITION;
                 }
+                turretControl.setPosition(position + turretStep * 0.01);
             }
-            lastCircleState = gamepad1.circle;
-
-             */
 
             // 3. Update Subsystems
             controls.updateSubsystems();
+            if (robot.turret != null) {
+                telemetry.addData("Turret command", "%.3f", robot.turret.getPosition());
+            }
 
-            // 4. Telemetry Outputs
-            telemetry.addData("Shooter Velocity", robot.shooter.getVelocity());
+            // 4. Telemetry Outputs (plotted on FTC Dashboard graph)
+            double currentVelocity = robot.shooter.getVelocity();
+            PIDFCoefficients hubPIDF = robot.shooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+
+            telemetry.addData("Target Velocity", requestedVelocity);
+            telemetry.addData("Shooter Velocity", currentVelocity);
+            telemetry.addData("Error", requestedVelocity - currentVelocity);
             telemetry.addData("Gate Velocity", robot.gate.getVelocity());
+
+            // PIDF requested from the hub on this loop
+            telemetry.addData("Req kP", pidf.p);
+            telemetry.addData("Req kI", pidf.i);
+            telemetry.addData("Req kD", pidf.d);
+            telemetry.addData("Req kF", pidf.f);
+
+            // Hub Readback PIDF (Actual motor controller settings)
+            telemetry.addData("Hub kP", hubPIDF.p);
+            telemetry.addData("Hub kI", hubPIDF.i);
+            telemetry.addData("Hub kD", hubPIDF.d);
+            telemetry.addData("Hub kF", hubPIDF.f);
+
             telemetry.update();
         }
     }

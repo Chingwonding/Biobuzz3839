@@ -26,7 +26,7 @@ public class Hardware {
         this.hardwareMap = robot;
 
         frontLeftWheel  = wheelInstantiationHelper("em1", true);
-        frontRightWheel = wheelInstantiationHelper("cm2", true);
+        frontRightWheel = wheelInstantiationHelper("cm2", false);
         backLeftWheel   = wheelInstantiationHelper("em0", true);
         backRightWheel  = wheelInstantiationHelper("cm3", false);
         intake = wheelInstantiationHelper("em2", true);

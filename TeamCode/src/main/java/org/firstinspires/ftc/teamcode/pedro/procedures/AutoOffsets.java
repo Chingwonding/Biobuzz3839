@@ -20,7 +20,7 @@ class AutoOffsets extends TuningOpMode<Vector2D> {
         AUTOMATIC
     }
 
-    public static double POWER = 0.5;
+    public static double POWER = 0.50;
     public static double RUNTIME = 5;
 
     Function<HardwareMap, Localizer> localizerFunction;
